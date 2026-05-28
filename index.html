@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 4 — Python Data Structures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,700;1,500&family=Source+Code+Pro:wght@400;600&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0b1628;
+  --navy2:#132038;
+  --navy3:#1c2f4a;
+  --blue:#1e6fc5;
+  --blue2:#2484e8;
+  --teal:#0ea6a6;
+  --gold:#d4a84b;
+  --gold2:#f0c870;
+  --green:#1e8c5a;
+  --green2:#25b574;
+  --purple:#7b3fa0;
+  --purple2:#a25fd4;
+  --red:#c53030;
+  --off:#f2efe8;
+  --card:#ffffff;
+  --border:#e2ddd4;
+  --txt:#1a1f2e;
+  --txt2:#3d4a5c;
+  --txt3:#6b7a8d;
+  --code-bg:#0f1e35;
+  --code-line:#1a2d48;
+  --radius:8px;
+  --sh:0 4px 20px rgba(11,22,40,.09);
+  --sh2:0 8px 40px rgba(11,22,40,.15);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit','Times New Roman',sans-serif;background:var(--off);color:var(--txt);line-height:1.7}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--navy)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:4px}
+
+/* ── HEADER ── */
+header{background:var(--navy);position:sticky;top:0;z-index:200;box-shadow:0 2px 20px rgba(0,0,0,.35)}
+.hd{max-width:1300px;margin:0 auto;padding:15px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-family:'EB Garamond',serif;font-size:1.25rem;color:var(--gold);font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.hnav{display:flex;gap:4px;flex-wrap:wrap}
+.hnav a{color:rgba(255,255,255,.65);text-decoration:none;font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:4px;transition:all .2s}
+.hnav a:hover{color:var(--gold);background:rgba(212,168,75,.12)}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#142845 100%);color:#fff;padding:80px 32px 72px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-80px;right:-80px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(212,168,75,.07) 0%,transparent 70%)}
+.hero::after{content:'';position:absolute;bottom:-60px;left:-60px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(30,111,197,.1) 0%,transparent 70%)}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(212,168,75,.15);border:1px solid rgba(212,168,75,.3);color:var(--gold2);font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:5px 16px;border-radius:99px;margin-bottom:22px}
+.hero h1{font-family:'EB Garamond',serif;font-size:clamp(2.2rem,5vw,3.6rem);font-weight:700;line-height:1.15;margin-bottom:14px}
+.hero h1 em{font-style:italic;color:var(--gold2)}
+.hero p{font-size:1rem;color:rgba(255,255,255,.6);max-width:520px;margin:0 auto 28px;font-weight:300}
+.topic-pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.8);font-size:.8rem;font-weight:600;padding:6px 18px;border-radius:99px;letter-spacing:.04em}
+
+/* ── LAYOUT ── */
+main{max-width:1300px;margin:0 auto;padding:52px 32px 100px}
+
+/* ── SECTION HEADER ── */
+.sec-hd{display:flex;align-items:center;gap:18px;margin-bottom:36px;margin-top:64px}
+.sec-hd:first-child{margin-top:0}
+.sec-icon{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.ic-str{background:linear-gradient(135deg,#c53030,#e05050)}
+.ic-lst{background:linear-gradient(135deg,#1e6fc5,#2484e8)}
+.ic-tup{background:linear-gradient(135deg,#1e8c5a,#25b574)}
+.ic-set{background:linear-gradient(135deg,#7b3fa0,#a25fd4)}
+.ic-dct{background:linear-gradient(135deg,#c57c1e,#e09b30)}
+.sec-hd h2{font-family:'EB Garamond',serif;font-size:1.8rem;font-weight:700;color:var(--navy);line-height:1.2}
+.sec-hd .sub{font-size:.75rem;color:var(--txt3);font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
+
+/* ── METHOD CARDS GRID ── */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:16px}
+
+.mcard{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--sh);transition:all .22s;cursor:pointer}
+.mcard:hover{box-shadow:var(--sh2);transform:translateY(-3px)}
+.mcard-top{padding:16px 18px 0}
+.mname{font-family:'Source Code Pro',monospace;font-size:.92rem;font-weight:600;margin-bottom:4px}
+.mdesc{font-size:.8rem;color:var(--txt3);line-height:1.5;padding-bottom:14px}
+
+/* color themes */
+.t-str .mname{color:var(--red)} .t-str .mcard:hover{border-color:var(--red)}
+.t-lst .mname{color:var(--blue)} .t-lst .mcard:hover{border-color:var(--blue2)}
+.t-tup .mname{color:var(--green)} .t-tup .mcard:hover{border-color:var(--green2)}
+.t-set .mname{color:var(--purple)} .t-set .mcard:hover{border-color:var(--purple2)}
+.t-dct .mname{color:#c57c1e} .t-dct .mcard:hover{border-color:#e09b30}
+
+/* ── CODE SNIPPET ── */
+.code-toggle{width:100%;background:none;border:none;border-top:1px solid var(--border);padding:8px 18px;text-align:left;font-family:'Outfit',sans-serif;font-size:.75rem;font-weight:600;color:var(--txt3);cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .18s;letter-spacing:.04em}
+.code-toggle:hover{background:#f7f4ee;color:var(--txt)}
+.code-toggle .arr{transition:transform .2s;display:inline-block;font-size:.9rem}
+.code-toggle.open .arr{transform:rotate(90deg)}
+.code-panel{display:none;border-top:1px solid var(--border)}
+.code-panel.open{display:block}
+pre.snippet{background:var(--code-bg);color:#cdd9f0;font-family:'Source Code Pro',monospace;font-size:.78rem;line-height:1.7;padding:16px 18px;overflow-x:auto;margin:0}
+pre.snippet .kw{color:#79b4f7}
+pre.snippet .fn{color:#f0c870}
+pre.snippet .st{color:#a8e6a3}
+pre.snippet .cm{color:#5a7a9a;font-style:italic}
+pre.snippet .out{color:#e8a56a}
+pre.snippet .op{color:#c9a0f5}
+
+/* ── DIVIDER ── */
+.divider{border:none;border-top:1px solid var(--border);margin:60px 0 0}
+
+/* ══════════════════════════════════════
+   QUIZ
+══════════════════════════════════════ */
+#quiz{margin-top:72px;background:var(--card);border-radius:12px;box-shadow:var(--sh2);overflow:hidden;border:1px solid var(--border)}
+
+.quiz-hd{background:linear-gradient(135deg,var(--navy) 0%,var(--navy3) 100%);padding:30px 40px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.quiz-hd h2{font-family:'EB Garamond',serif;font-size:1.6rem;color:#fff;font-weight:700}
+.quiz-hd p{color:rgba(255,255,255,.5);font-size:.82rem;margin-top:2px}
+.btn-refresh{background:var(--gold);color:var(--navy);border:none;padding:11px 24px;font-family:'Outfit',sans-serif;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.btn-refresh:hover{background:var(--gold2);transform:translateY(-1px)}
+.btn-refresh svg{width:14px;height:14px;transition:transform .4s}
+.btn-refresh:hover svg{transform:rotate(180deg)}
+
+/* progress */
+.quiz-prog{padding:22px 40px 0;display:flex;align-items:center;gap:14px}
+.prog-wrap{flex:1;height:6px;background:#e8e4dc;border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--gold));border-radius:99px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.prog-txt{font-size:.78rem;font-weight:700;color:var(--txt3);white-space:nowrap}
+
+/* slider */
+.quiz-slider-outer{padding:32px 40px;position:relative;overflow:hidden}
+.quiz-slider{display:flex;transition:transform .45s cubic-bezier(.4,0,.2,1)}
+.quiz-slide{min-width:100%;opacity:0;transition:opacity .35s;pointer-events:none}
+.quiz-slide.active{opacity:1;pointer-events:all}
+
+/* question */
+.q-num{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.q-txt{font-family:'EB Garamond',serif;font-size:1.22rem;font-weight:600;color:var(--navy);line-height:1.5;margin-bottom:22px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{background:var(--off);border:1.5px solid var(--border);border-radius:8px;padding:13px 17px;text-align:left;font-family:'Outfit',sans-serif;font-size:.88rem;color:var(--txt);cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:12px;line-height:1.4}
+.opt:hover:not(:disabled){border-color:var(--blue2);background:#eaf4fd;color:var(--blue)}
+.opt-letter{width:26px;height:26px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;flex-shrink:0;transition:all .18s;color:var(--txt3)}
+.opt:hover:not(:disabled) .opt-letter{background:var(--blue2);color:#fff}
+.opt.correct{background:#e8f7ef;border-color:var(--green2);color:var(--green)}
+.opt.correct .opt-letter{background:var(--green2);color:#fff}
+.opt.wrong{background:#fce8e8;border-color:var(--red);color:var(--red)}
+.opt.wrong .opt-letter{background:var(--red);color:#fff}
+.opt:disabled{cursor:default}
+
+.feedback-row{margin-top:14px;min-height:24px;font-size:.86rem;font-weight:600}
+.fb-ok{color:var(--green)}
+.fb-no{color:var(--red)}
+
+/* nav */
+.quiz-nav{display:flex;align-items:center;justify-content:space-between;padding:0 40px 32px;flex-wrap:wrap;gap:12px}
+.score-lbl{font-size:.85rem;color:var(--txt2)}
+.score-lbl strong{color:var(--navy);font-size:1rem}
+.nav-btns{display:flex;gap:10px}
+.btn-prev,.btn-next,.btn-sub{padding:11px 24px;font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border:none;border-radius:6px;cursor:pointer;transition:all .18s}
+.btn-prev{background:var(--off);border:1.5px solid var(--border);color:var(--txt2)}
+.btn-prev:hover:not(:disabled){background:var(--border)}
+.btn-prev:disabled,.btn-next:disabled,.btn-sub:disabled{opacity:.4;cursor:default}
+.btn-next{background:var(--navy);color:var(--gold)}
+.btn-next:hover:not(:disabled){background:var(--navy3)}
+.btn-sub{background:var(--blue);color:#fff}
+.btn-sub:hover:not(:disabled){background:var(--blue2)}
+
+/* dot indicators */
+.dots{display:flex;gap:7px;justify-content:center;padding:0 40px 24px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:all .3s;cursor:pointer}
+.dot.active{background:var(--blue);transform:scale(1.3)}
+.dot.done{background:var(--green2)}
+.dot.wrong-dot{background:var(--red)}
+
+/* result */
+.result-panel{display:none;padding:50px 40px;text-align:center;animation:fadeUp .4s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.result-ring{width:110px;height:110px;border-radius:50%;border:5px solid var(--border);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;position:relative;overflow:hidden}
+.result-score{font-family:'EB Garamond',serif;font-size:2.4rem;font-weight:700;color:var(--navy)}
+.result-sub{font-size:.85rem;color:var(--txt3);margin-top:4px;margin-bottom:6px}
+.result-msg{font-size:1rem;color:var(--txt2);max-width:380px;margin:0 auto 28px}
+.stars{font-size:1.8rem;letter-spacing:4px;margin-bottom:14px}
+
+/* ── FOOTER ── */
+footer{background:var(--navy);color:rgba(255,255,255,.35);text-align:center;padding:24px;font-size:.78rem;letter-spacing:.05em}
+footer span{color:var(--gold)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .opts{grid-template-columns:1fr}
+  .mgrid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .hd{padding:14px 20px}
+  .hnav{display:none}
+  main{padding:32px 16px 80px}
+  .hero{padding:52px 20px 48px}
+  .quiz-hd,.quiz-prog,.quiz-slider-outer,.quiz-nav,.dots{padding-left:22px;padding-right:22px}
+  .mgrid{grid-template-columns:1fr}
+  .result-panel{padding:36px 22px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <div class="brand">Python · Day 4</div>
+    <nav class="hnav">
+      <a href="#strings">Strings</a>
+      <a href="#lists">Lists</a>
+      <a href="#tuples">Tuples</a>
+      <a href="#sets">Sets</a>
+      <a href="#dicts">Dicts</a>
+      <a href="#quiz">Quiz</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-badge">📘 Day 4 — Python Data Structures</div>
+  <h1>Functions, Methods<br><em>and Programs</em></h1>
+  <p>Every method explained with a working code example and real output. No shortcuts.</p>
+  <div class="topic-pills">
+    <span class="pill">Strings</span>
+    <span class="pill">Lists</span>
+    <span class="pill">Tuples</span>
+    <span class="pill">Sets</span>
+    <span class="pill">Dictionaries</span>
+  </div>
+</section>
+
+<main>
+
+<!-- ═══════════════════════ STRINGS ═══════════════════════ -->
+<div id="strings" class="sec-hd">
+  <div class="sec-icon ic-str">🔤</div>
+  <div><div class="sub">Data Structure 01</div><h2>String Functions and Methods</h2></div>
+</div>
+<div class="mgrid t-str" id="str-grid"></div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════ LISTS ═══════════════════════ -->
+<div id="lists" class="sec-hd">
+  <div class="sec-icon ic-lst">📋</div>
+  <div><div class="sub">Data Structure 02</div><h2>List Functions and Methods</h2></div>
+</div>
+<div class="mgrid t-lst" id="lst-grid"></div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════ TUPLES ═══════════════════════ -->
+<div id="tuples" class="sec-hd">
+  <div class="sec-icon ic-tup">🔗</div>
+  <div><div class="sub">Data Structure 03</div><h2>Tuple Functions and Methods</h2></div>
+</div>
+<div class="mgrid t-tup" id="tup-grid"></div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════ SETS ═══════════════════════ -->
+<div id="sets" class="sec-hd">
+  <div class="sec-icon ic-set">🔵</div>
+  <div><div class="sub">Data Structure 04</div><h2>Set Functions and Methods</h2></div>
+</div>
+<div class="mgrid t-set" id="set-grid"></div>
+
+<hr class="divider">
+
+<!-- ═══════════════════════ DICTS ═══════════════════════ -->
+<div id="dicts" class="sec-hd">
+  <div class="sec-icon ic-dct">📒</div>
+  <div><div class="sub">Data Structure 05</div><h2>Dictionary Functions and Methods</h2></div>
+</div>
+<div class="mgrid t-dct" id="dct-grid"></div>
+
+<!-- ═══════════════════════ QUIZ ═══════════════════════ -->
+<section id="quiz">
+  <div class="quiz-hd">
+    <div>
+      <h2>Knowledge Check</h2>
+      <p>Slide through questions — one at a time</p>
+    </div>
+    <button class="btn-refresh" onclick="initQuiz()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      New Set
+    </button>
+  </div>
+
+  <div class="quiz-prog">
+    <div class="prog-wrap"><div class="prog-fill" id="pFill" style="width:0%"></div></div>
+    <div class="prog-txt" id="pTxt">0 / 8</div>
+  </div>
+
+  <div class="quiz-slider-outer">
+    <div class="quiz-slider" id="slider"></div>
+  </div>
+
+  <div class="dots" id="dots"></div>
+
+  <div class="quiz-nav">
+    <div class="score-lbl">Score: <strong id="scoreDisp">0 / 0</strong></div>
+    <div class="nav-btns">
+      <button class="btn-prev" id="btnPrev" onclick="goSlide(-1)" disabled>← Prev</button>
+      <button class="btn-sub" id="btnSub" onclick="submitCurrent()">Submit</button>
+      <button class="btn-next" id="btnNext" onclick="goSlide(1)">Next →</button>
+    </div>
+  </div>
+
+  <div class="result-panel" id="resultPanel">
+    <div class="stars" id="resultStars"></div>
+    <div class="result-ring"><div class="result-score" id="resultScore"></div></div>
+    <div class="result-sub">Final Score</div>
+    <div class="result-msg" id="resultMsg"></div>
+    <button class="btn-refresh" style="margin:0 auto" onclick="initQuiz()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      Try Again
+    </button>
+  </div>
+</section>
+
+</main>
+
+<footer>Python Learning Series &nbsp;|&nbsp; <span>Day 4</span> &nbsp;|&nbsp; Strings · Lists · Tuples · Sets · Dictionaries</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════
+const SECTIONS = {
+  "str-grid": [
+    { name:"upper()", desc:"Converts all characters to uppercase.",
+      code:`s = <span class="st">"hello world"</span>\n<span class="fn">print</span>(s.<span class="fn">upper</span>())\n\n<span class="cm"># Output:</span>\n<span class="out">HELLO WORLD</span>` },
+    { name:"lower()", desc:"Converts all characters to lowercase.",
+      code:`s = <span class="st">"PYTHON"</span>\n<span class="fn">print</span>(s.<span class="fn">lower</span>())\n\n<span class="cm"># Output:</span>\n<span class="out">python</span>` },
+    { name:"strip()", desc:"Removes whitespace from both ends of the string.",
+      code:`s = <span class="st">"  hello  "</span>\n<span class="fn">print</span>(s.<span class="fn">strip</span>())\n\n<span class="cm"># Output:</span>\n<span class="out">hello</span>` },
+    { name:"replace()", desc:"Replaces a substring with another string.",
+      code:`s = <span class="st">"good morning"</span>\n<span class="fn">print</span>(s.<span class="fn">replace</span>(<span class="st">"morning"</span>, <span class="st">"night"</span>))\n\n<span class="cm"># Output:</span>\n<span class="out">good night</span>` },
+    { name:"split()", desc:"Splits the string into a list using a delimiter.",
+      code:`s = <span class="st">"a,b,c"</span>\n<span class="fn">print</span>(s.<span class="fn">split</span>(<span class="st">","</span>))\n\n<span class="cm"># Output:</span>\n<span class="out">['a', 'b', 'c']</span>` },
+    { name:"join()", desc:"Joins a list of strings using the string as separator.",
+      code:`words = [<span class="st">"hi"</span>, <span class="st">"there"</span>]\n<span class="fn">print</span>(<span class="st">" "</span>.<span class="fn">join</span>(words))\n\n<span class="cm"># Output:</span>\n<span class="out">hi there</span>` },
+    { name:"find()", desc:"Returns the index of the first match, or -1.",
+      code:`s = <span class="st">"banana"</span>\n<span class="fn">print</span>(s.<span class="fn">find</span>(<span class="st">"an"</span>))\n\n<span class="cm"># Output:</span>\n<span class="out">1</span>` },
+    { name:"count()", desc:"Counts how many times a substring appears.",
+      code:`s = <span class="st">"banana"</span>\n<span class="fn">print</span>(s.<span class="fn">count</span>(<span class="st">"a"</span>))\n\n<span class="cm"># Output:</span>\n<span class="out">3</span>` },
+    { name:"startswith()", desc:"Checks if the string starts with a given prefix.",
+      code:`s = <span class="st">"Python"</span>\n<span class="fn">print</span>(s.<span class="fn">startswith</span>(<span class="st">"Py"</span>))\n\n<span class="cm"># Output:</span>\n<span class="out">True</span>` },
+    { name:"endswith()", desc:"Checks if the string ends with a given suffix.",
+      code:`s = <span class="st">"hello.py"</span>\n<span class="fn">print</span>(s.<span class="fn">endswith</span>(<span class="st">".py"</span>))\n\n<span class="cm"># Output:</span>\n<span class="out">True</span>` },
+    { name:"title()", desc:"Capitalises the first letter of every word.",
+      code:`s = <span class="st">"learn python today"</span>\n<span class="fn">print</span>(s.<span class="fn">title</span>())\n\n<span class="cm"># Output:</span>\n<span class="out">Learn Python Today</span>` },
+    { name:"capitalize()", desc:"Capitalises only the very first character.",
+      code:`s = <span class="st">"python"</span>\n<span class="fn">print</span>(s.<span class="fn">capitalize</span>())\n\n<span class="cm"># Output:</span>\n<span class="out">Python</span>` },
+    { name:"isdigit()", desc:"Returns True if every character is a digit.",
+      code:`s = <span class="st">"12345"</span>\n<span class="fn">print</span>(s.<span class="fn">isdigit</span>())\n\n<span class="cm"># Output:</span>\n<span class="out">True</span>` },
+    { name:"isalpha()", desc:"Returns True if every character is a letter.",
+      code:`s = <span class="st">"Hello"</span>\n<span class="fn">print</span>(s.<span class="fn">isalpha</span>())\n\n<span class="cm"># Output:</span>\n<span class="out">True</span>` },
+    { name:"len()", desc:"Returns the total number of characters.",
+      code:`s = <span class="st">"Python"</span>\n<span class="fn">print</span>(<span class="fn">len</span>(s))\n\n<span class="cm"># Output:</span>\n<span class="out">6</span>` },
+    { name:"format()", desc:"Inserts values into a string template.",
+      code:`name = <span class="st">"Alice"</span>\n<span class="fn">print</span>(<span class="st">"Hello {}"</span>.<span class="fn">format</span>(name))\n\n<span class="cm"># Output:</span>\n<span class="out">Hello Alice</span>` },
+    { name:"zfill()", desc:"Pads the string with zeros on the left.",
+      code:`s = <span class="st">"42"</span>\n<span class="fn">print</span>(s.<span class="fn">zfill</span>(<span class="op">5</span>))\n\n<span class="cm"># Output:</span>\n<span class="out">00042</span>` },
+    { name:"lstrip()", desc:"Removes whitespace only from the left side.",
+      code:`s = <span class="st">"  hi"</span>\n<span class="fn">print</span>(s.<span class="fn">lstrip</span>())\n\n<span class="cm"># Output:</span>\n<span class="out">hi</span>` },
+    { name:"rstrip()", desc:"Removes whitespace only from the right side.",
+      code:`s = <span class="st">"hi  "</span>\n<span class="fn">print</span>(s.<span class="fn">rstrip</span>())\n\n<span class="cm"># Output:</span>\n<span class="out">hi</span>` },
+    { name:"swapcase()", desc:"Swaps uppercase letters to lower and vice versa.",
+      code:`s = <span class="st">"Hello World"</span>\n<span class="fn">print</span>(s.<span class="fn">swapcase</span>())\n\n<span class="cm"># Output:</span>\n<span class="out">hELLO wORLD</span>` },
+  ],
+  "lst-grid": [
+    { name:"append()", desc:"Adds one element to the end of the list.",
+      code:`lst = [<span class="op">1</span>, <span class="op">2</span>, <span class="op">3</span>]\nlst.<span class="fn">append</span>(<span class="op">4</span>)\n<span class="fn">print</span>(lst)\n\n<span class="cm"># Output:</span>\n<span class="out">[1, 2, 3, 4]</span>` },
+    { name:"extend()", desc:"Adds all elements from another iterable.",
+      code:`a = [<span class="op">1</span>, <span class="op">2</span>]; b = [<span class="op">3</span>, <span class="op">4</span>]\na.<span class="fn">extend</span>(b)\n<span class="fn">print</span>(a)\n\n<span class="cm"># Output:</span>\n<span class="out">[1, 2, 3, 4]</span>` },
+    { name:"insert()", desc:"Inserts an element at a specific index.",
+      code:`lst = [<span class="op">1</span>, <span class="op">3</span>]\nlst.<span class="fn">insert</span>(<span class="op">1</span>, <span class="op">2</span>)\n<span class="fn">print</span>(lst)\n\n<span class="cm"># Output:</span>\n<span class="out">[1, 2, 3]</span>` },
+    { name:"remove()", desc:"Removes the first occurrence of a value.",
+      code:`lst = [<span class="op">1</span>, <span class="op">2</span>, <span class="op">2</span>, <span class="op">3</span>]\nlst.<span class="fn">remove</span>(<span class="op">2</span>)\n<span class="fn">print</span>(lst)\n\n<span class="cm"># Output:</span>\n<span class="out">[1, 2, 3]</span>` },
+    { name:"pop()", desc:"Removes and returns the element at a given index.",
+      code:`lst = [<span class="op">10</span>, <span class="op">20</span>, <span class="op">30</span>]\n<span class="fn">print</span>(lst.<span class="fn">pop</span>(<span class="op">1</span>))\n\n<span class="cm"># Output:</span>\n<span class="out">20</span>` },
+    { name:"sort()", desc:"Sorts the list in place in ascending order.",
+      code:`lst = [<span class="op">3</span>, <span class="op">1</span>, <span class="op">2</span>]\nlst.<span class="fn">sort</span>()\n<span class="fn">print</span>(lst)\n\n<span class="cm"># Output:</span>\n<span class="out">[1, 2, 3]</span>` },
+    { name:"reverse()", desc:"Reverses the list elements in place.",
+      code:`lst = [<span class="op">1</span>, <span class="op">2</span>, <span class="op">3</span>]\nlst.<span class="fn">reverse</span>()\n<span class="fn">print</span>(lst)\n\n<span class="cm"># Output:</span>\n<span class="out">[3, 2, 1]</span>` },
+    { name:"index()", desc:"Returns the index of the first matching value.",
+      code:`lst = [<span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>]\n<span class="fn">print</span>(lst.<span class="fn">index</span>(<span class="st">"b"</span>))\n\n<span class="cm"># Output:</span>\n<span class="out">1</span>` },
+    { name:"count()", desc:"Counts how many times a value appears.",
+      code:`lst = [<span class="op">1</span>, <span class="op">2</span>, <span class="op">2</span>, <span class="op">3</span>]\n<span class="fn">print</span>(lst.<span class="fn">count</span>(<span class="op">2</span>))\n\n<span class="cm"># Output:</span>\n<span class="out">2</span>` },
+    { name:"clear()", desc:"Removes all elements from the list.",
+      code:`lst = [<span class="op">1</span>, <span class="op">2</span>, <span class="op">3</span>]\nlst.<span class="fn">clear</span>()\n<span class="fn">print</span>(lst)\n\n<span class="cm"># Output:</span>\n<span class="out">[]</span>` },
+    { name:"copy()", desc:"Returns a shallow copy of the list.",
+      code:`a = [<span class="op">1</span>, <span class="op">2</span>, <span class="op">3</span>]\nb = a.<span class="fn">copy</span>()\n<span class="fn">print</span>(b)\n\n<span class="cm"># Output:</span>\n<span class="out">[1, 2, 3]</span>` },
+    { name:"len()", desc:"Returns the number of elements in the list.",
+      code:`lst = [<span class="op">10</span>, <span class="op">20</span>, <span class="op">30</span>]\n<span class="fn">print</span>(<span class="fn">len</span>(lst))\n\n<span class="cm"># Output:</span>\n<span class="out">3</span>` },
+    { name:"max()", desc:"Returns the largest value in the list.",
+      code:`lst = [<span class="op">3</span>, <span class="op">7</span>, <span class="op">1</span>]\n<span class="fn">print</span>(<span class="fn">max</span>(lst))\n\n<span class="cm"># Output:</span>\n<span class="out">7</span>` },
+    { name:"min()", desc:"Returns the smallest value in the list.",
+      code:`lst = [<span class="op">3</span>, <span class="op">7</span>, <span class="op">1</span>]\n<span class="fn">print</span>(<span class="fn">min</span>(lst))\n\n<span class="cm"># Output:</span>\n<span class="out">1</span>` },
+    { name:"sum()", desc:"Returns the total sum of all numeric elements.",
+      code:`lst = [<span class="op">1</span>, <span class="op">2</span>, <span class="op">3</span>, <span class="op">4</span>]\n<span class="fn">print</span>(<span class="fn">sum</span>(lst))\n\n<span class="cm"># Output:</span>\n<span class="out">10</span>` },
+    { name:"sorted()", desc:"Returns a new sorted list without changing original.",
+      code:`lst = [<span class="op">3</span>, <span class="op">1</span>, <span class="op">2</span>]\n<span class="fn">print</span>(<span class="fn">sorted</span>(lst))\n\n<span class="cm"># Output:</span>\n<span class="out">[1, 2, 3]</span>` },
+    { name:"enumerate()", desc:"Returns index-value pairs when iterating.",
+      code:`<span class="kw">for</span> i, v <span class="kw">in</span> <span class="fn">enumerate</span>([<span class="st">"a"</span>,<span class="st">"b"</span>]):\n    <span class="fn">print</span>(i, v)\n\n<span class="cm"># Output:</span>\n<span class="out">0 a\n1 b</span>` },
+    { name:"zip()", desc:"Combines multiple lists into pairs element by element.",
+      code:`a = [<span class="op">1</span>, <span class="op">2</span>]; b = [<span class="st">"x"</span>, <span class="st">"y"</span>]\n<span class="fn">print</span>(<span class="fn">list</span>(<span class="fn">zip</span>(a, b)))\n\n<span class="cm"># Output:</span>\n<span class="out">[(1, 'x'), (2, 'y')]</span>` },
+    { name:"List comprehension", desc:"Creates a new list using a concise one-line expression.",
+      code:`squares = [x**<span class="op">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="op">5</span>)]\n<span class="fn">print</span>(squares)\n\n<span class="cm"># Output:</span>\n<span class="out">[0, 1, 4, 9, 16]</span>` },
+    { name:"in operator", desc:"Checks whether a value exists inside the list.",
+      code:`lst = [<span class="op">1</span>, <span class="op">2</span>, <span class="op">3</span>]\n<span class="fn">print</span>(<span class="op">2</span> <span class="kw">in</span> lst)\n\n<span class="cm"># Output:</span>\n<span class="out">True</span>` },
+  ],
+  "tup-grid": [
+    { name:"count()", desc:"Returns how many times a value appears in the tuple.",
+      code:`t = (<span class="op">1</span>, <span class="op">2</span>, <span class="op">2</span>, <span class="op">3</span>)\n<span class="fn">print</span>(t.<span class="fn">count</span>(<span class="op">2</span>))\n\n<span class="cm"># Output:</span>\n<span class="out">2</span>` },
+    { name:"index()", desc:"Returns the position of the first occurrence.",
+      code:`t = (<span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>)\n<span class="fn">print</span>(t.<span class="fn">index</span>(<span class="st">"b"</span>))\n\n<span class="cm"># Output:</span>\n<span class="out">1</span>` },
+    { name:"len()", desc:"Returns the total number of items in the tuple.",
+      code:`t = (<span class="op">10</span>, <span class="op">20</span>, <span class="op">30</span>)\n<span class="fn">print</span>(<span class="fn">len</span>(t))\n\n<span class="cm"># Output:</span>\n<span class="out">3</span>` },
+    { name:"max()", desc:"Returns the largest value from the tuple.",
+      code:`t = (<span class="op">5</span>, <span class="op">3</span>, <span class="op">9</span>)\n<span class="fn">print</span>(<span class="fn">max</span>(t))\n\n<span class="cm"># Output:</span>\n<span class="out">9</span>` },
+    { name:"min()", desc:"Returns the smallest value from the tuple.",
+      code:`t = (<span class="op">5</span>, <span class="op">3</span>, <span class="op">9</span>)\n<span class="fn">print</span>(<span class="fn">min</span>(t))\n\n<span class="cm"># Output:</span>\n<span class="out">3</span>` },
+    { name:"sum()", desc:"Calculates the total sum of all numeric items.",
+      code:`t = (<span class="op">1</span>, <span class="op">2</span>, <span class="op">3</span>)\n<span class="fn">print</span>(<span class="fn">sum</span>(t))\n\n<span class="cm"># Output:</span>\n<span class="out">6</span>` },
+    { name:"sorted()", desc:"Returns a new sorted list from the tuple elements.",
+      code:`t = (<span class="op">3</span>, <span class="op">1</span>, <span class="op">2</span>)\n<span class="fn">print</span>(<span class="fn">sorted</span>(t))\n\n<span class="cm"># Output:</span>\n<span class="out">[1, 2, 3]</span>` },
+    { name:"tuple()", desc:"Converts an iterable into a tuple.",
+      code:`lst = [<span class="op">1</span>, <span class="op">2</span>, <span class="op">3</span>]\n<span class="fn">print</span>(<span class="fn">tuple</span>(lst))\n\n<span class="cm"># Output:</span>\n<span class="out">(1, 2, 3)</span>` },
+    { name:"in operator", desc:"Checks whether a value exists inside the tuple.",
+      code:`t = (<span class="op">1</span>, <span class="op">2</span>, <span class="op">3</span>)\n<span class="fn">print</span>(<span class="op">2</span> <span class="kw">in</span> t)\n\n<span class="cm"># Output:</span>\n<span class="out">True</span>` },
+    { name:"Tuple unpacking", desc:"Assigns each element of a tuple to a separate variable.",
+      code:`t = (<span class="op">1</span>, <span class="op">2</span>, <span class="op">3</span>)\na, b, c = t\n<span class="fn">print</span>(a, b, c)\n\n<span class="cm"># Output:</span>\n<span class="out">1 2 3</span>` },
+    { name:"Nested tuples", desc:"Tuples that contain other tuples as elements.",
+      code:`t = ((<span class="op">1</span>, <span class="op">2</span>), (<span class="op">3</span>, <span class="op">4</span>))\n<span class="fn">print</span>(t[<span class="op">1</span>][<span class="op">0</span>])\n\n<span class="cm"># Output:</span>\n<span class="out">3</span>` },
+    { name:"Tuple slicing", desc:"Extracts a portion using index ranges.",
+      code:`t = (<span class="op">0</span>, <span class="op">1</span>, <span class="op">2</span>, <span class="op">3</span>, <span class="op">4</span>)\n<span class="fn">print</span>(t[<span class="op">1</span>:<span class="op">4</span>])\n\n<span class="cm"># Output:</span>\n<span class="out">(1, 2, 3)</span>` },
+    { name:"Concatenation +", desc:"Joins two or more tuples together into one.",
+      code:`a = (<span class="op">1</span>, <span class="op">2</span>); b = (<span class="op">3</span>, <span class="op">4</span>)\n<span class="fn">print</span>(a + b)\n\n<span class="cm"># Output:</span>\n<span class="out">(1, 2, 3, 4)</span>` },
+    { name:"Repetition *", desc:"Repeats a tuple a given number of times.",
+      code:`t = (<span class="op">1</span>, <span class="op">2</span>)\n<span class="fn">print</span>(t * <span class="op">3</span>)\n\n<span class="cm"># Output:</span>\n<span class="out">(1, 2, 1, 2, 1, 2)</span>` },
+    { name:"enumerate()", desc:"Returns index and value pairs while looping.",
+      code:`<span class="kw">for</span> i, v <span class="kw">in</span> <span class="fn">enumerate</span>((<span class="st">"x"</span>,<span class="st">"y"</span>)):\n    <span class="fn">print</span>(i, v)\n\n<span class="cm"># Output:</span>\n<span class="out">0 x\n1 y</span>` },
+    { name:"zip()", desc:"Combines multiple tuples element by element.",
+      code:`a = (<span class="op">1</span>,<span class="op">2</span>); b = (<span class="st">"a"</span>,<span class="st">"b"</span>)\n<span class="fn">print</span>(<span class="fn">list</span>(<span class="fn">zip</span>(a,b)))\n\n<span class="cm"># Output:</span>\n<span class="out">[(1, 'a'), (2, 'b')]</span>` },
+    { name:"any()", desc:"Returns True if at least one element is truthy.",
+      code:`t = (<span class="op">0</span>, <span class="op">0</span>, <span class="op">1</span>)\n<span class="fn">print</span>(<span class="fn">any</span>(t))\n\n<span class="cm"># Output:</span>\n<span class="out">True</span>` },
+    { name:"all()", desc:"Returns True only if every element is truthy.",
+      code:`t = (<span class="op">1</span>, <span class="op">2</span>, <span class="op">3</span>)\n<span class="fn">print</span>(<span class="fn">all</span>(t))\n\n<span class="cm"># Output:</span>\n<span class="out">True</span>` },
+    { name:"not in operator", desc:"Checks whether a value does not exist in the tuple.",
+      code:`t = (<span class="op">1</span>, <span class="op">2</span>, <span class="op">3</span>)\n<span class="fn">print</span>(<span class="op">5</span> <span class="kw">not in</span> t)\n\n<span class="cm"># Output:</span>\n<span class="out">True</span>` },
+    { name:"cmp() concept", desc:"Python 2 comparison concept. Use < > == in Python 3.",
+      code:`a = (<span class="op">1</span>, <span class="op">2</span>); b = (<span class="op">1</span>, <span class="op">3</span>)\n<span class="fn">print</span>(a < b)\n\n<span class="cm"># Output:</span>\n<span class="out">True</span>` },
+  ],
+  "set-grid": [
+    { name:"add()", desc:"Inserts a single element into the set.",
+      code:`s = {<span class="op">1</span>, <span class="op">2</span>}\ns.<span class="fn">add</span>(<span class="op">3</span>)\n<span class="fn">print</span>(s)\n\n<span class="cm"># Output:</span>\n<span class="out">{1, 2, 3}</span>` },
+    { name:"update()", desc:"Adds multiple elements from an iterable.",
+      code:`s = {<span class="op">1</span>}\ns.<span class="fn">update</span>([<span class="op">2</span>, <span class="op">3</span>])\n<span class="fn">print</span>(s)\n\n<span class="cm"># Output:</span>\n<span class="out">{1, 2, 3}</span>` },
+    { name:"remove()", desc:"Removes an element; raises KeyError if missing.",
+      code:`s = {<span class="op">1</span>, <span class="op">2</span>, <span class="op">3</span>}\ns.<span class="fn">remove</span>(<span class="op">2</span>)\n<span class="fn">print</span>(s)\n\n<span class="cm"># Output:</span>\n<span class="out">{1, 3}</span>` },
+    { name:"discard()", desc:"Removes an element silently even if not found.",
+      code:`s = {<span class="op">1</span>, <span class="op">2</span>}\ns.<span class="fn">discard</span>(<span class="op">5</span>)\n<span class="fn">print</span>(s)\n\n<span class="cm"># Output:</span>\n<span class="out">{1, 2}</span>` },
+    { name:"pop()", desc:"Removes and returns an arbitrary element.",
+      code:`s = {<span class="op">10</span>, <span class="op">20</span>}\n<span class="fn">print</span>(s.<span class="fn">pop</span>())\n\n<span class="cm"># Output:</span>\n<span class="out">10  (or 20)</span>` },
+    { name:"clear()", desc:"Deletes all elements, leaving an empty set.",
+      code:`s = {<span class="op">1</span>, <span class="op">2</span>}\ns.<span class="fn">clear</span>()\n<span class="fn">print</span>(s)\n\n<span class="cm"># Output:</span>\n<span class="out">set()</span>` },
+    { name:"union()", desc:"Returns a new set with all elements from both sets.",
+      code:`a = {<span class="op">1</span>,<span class="op">2</span>}; b = {<span class="op">3</span>,<span class="op">4</span>}\n<span class="fn">print</span>(a.<span class="fn">union</span>(b))\n\n<span class="cm"># Output:</span>\n<span class="out">{1, 2, 3, 4}</span>` },
+    { name:"intersection()", desc:"Returns elements common to both sets.",
+      code:`a = {<span class="op">1</span>,<span class="op">2</span>,<span class="op">3</span>}; b = {<span class="op">2</span>,<span class="op">3</span>,<span class="op">4</span>}\n<span class="fn">print</span>(a.<span class="fn">intersection</span>(b))\n\n<span class="cm"># Output:</span>\n<span class="out">{2, 3}</span>` },
+    { name:"difference()", desc:"Returns elements in this set but not the other.",
+      code:`a = {<span class="op">1</span>,<span class="op">2</span>,<span class="op">3</span>}; b = {<span class="op">2</span>,<span class="op">3</span>}\n<span class="fn">print</span>(a.<span class="fn">difference</span>(b))\n\n<span class="cm"># Output:</span>\n<span class="out">{1}</span>` },
+    { name:"symmetric_difference()", desc:"Returns elements in either set but not both.",
+      code:`a = {<span class="op">1</span>,<span class="op">2</span>}; b = {<span class="op">2</span>,<span class="op">3</span>}\n<span class="fn">print</span>(a.<span class="fn">symmetric_difference</span>(b))\n\n<span class="cm"># Output:</span>\n<span class="out">{1, 3}</span>` },
+    { name:"issubset()", desc:"Checks if all elements exist in another set.",
+      code:`a = {<span class="op">1</span>,<span class="op">2</span>}; b = {<span class="op">1</span>,<span class="op">2</span>,<span class="op">3</span>}\n<span class="fn">print</span>(a.<span class="fn">issubset</span>(b))\n\n<span class="cm"># Output:</span>\n<span class="out">True</span>` },
+    { name:"issuperset()", desc:"Checks if this set contains all elements of another.",
+      code:`a = {<span class="op">1</span>,<span class="op">2</span>,<span class="op">3</span>}; b = {<span class="op">1</span>,<span class="op">2</span>}\n<span class="fn">print</span>(a.<span class="fn">issuperset</span>(b))\n\n<span class="cm"># Output:</span>\n<span class="out">True</span>` },
+    { name:"isdisjoint()", desc:"Returns True if two sets share no common elements.",
+      code:`a = {<span class="op">1</span>,<span class="op">2</span>}; b = {<span class="op">3</span>,<span class="op">4</span>}\n<span class="fn">print</span>(a.<span class="fn">isdisjoint</span>(b))\n\n<span class="cm"># Output:</span>\n<span class="out">True</span>` },
+    { name:"copy()", desc:"Creates a shallow copy of the set.",
+      code:`s = {<span class="op">1</span>,<span class="op">2</span>,<span class="op">3</span>}\nt = s.<span class="fn">copy</span>()\n<span class="fn">print</span>(t)\n\n<span class="cm"># Output:</span>\n<span class="out">{1, 2, 3}</span>` },
+    { name:"len()", desc:"Returns the number of elements in the set.",
+      code:`s = {<span class="op">10</span>,<span class="op">20</span>,<span class="op">30</span>}\n<span class="fn">print</span>(<span class="fn">len</span>(s))\n\n<span class="cm"># Output:</span>\n<span class="out">3</span>` },
+    { name:"max()", desc:"Returns the largest element in the set.",
+      code:`s = {<span class="op">3</span>,<span class="op">7</span>,<span class="op">1</span>}\n<span class="fn">print</span>(<span class="fn">max</span>(s))\n\n<span class="cm"># Output:</span>\n<span class="out">7</span>` },
+    { name:"min()", desc:"Returns the smallest element in the set.",
+      code:`s = {<span class="op">3</span>,<span class="op">7</span>,<span class="op">1</span>}\n<span class="fn">print</span>(<span class="fn">min</span>(s))\n\n<span class="cm"># Output:</span>\n<span class="out">1</span>` },
+    { name:"sum()", desc:"Returns the total sum of all numeric elements.",
+      code:`s = {<span class="op">1</span>,<span class="op">2</span>,<span class="op">3</span>}\n<span class="fn">print</span>(<span class="fn">sum</span>(s))\n\n<span class="cm"># Output:</span>\n<span class="out">6</span>` },
+    { name:"in operator", desc:"Checks whether a value is a member of the set.",
+      code:`s = {<span class="op">1</span>,<span class="op">2</span>,<span class="op">3</span>}\n<span class="fn">print</span>(<span class="op">2</span> <span class="kw">in</span> s)\n\n<span class="cm"># Output:</span>\n<span class="out">True</span>` },
+    { name:"frozenset()", desc:"Creates an immutable version of a set.",
+      code:`fs = <span class="fn">frozenset</span>([<span class="op">1</span>,<span class="op">2</span>,<span class="op">3</span>])\n<span class="fn">print</span>(fs)\n\n<span class="cm"># Output:</span>\n<span class="out">frozenset({1, 2, 3})</span>` },
+  ],
+  "dct-grid": [
+    { name:"get()", desc:"Returns value for a key; returns None if missing.",
+      code:`d = {<span class="st">"a"</span>:<span class="op">1</span>}\n<span class="fn">print</span>(d.<span class="fn">get</span>(<span class="st">"a"</span>))\n\n<span class="cm"># Output:</span>\n<span class="out">1</span>` },
+    { name:"keys()", desc:"Returns a view of all keys in the dictionary.",
+      code:`d = {<span class="st">"x"</span>:<span class="op">1</span>, <span class="st">"y"</span>:<span class="op">2</span>}\n<span class="fn">print</span>(d.<span class="fn">keys</span>())\n\n<span class="cm"># Output:</span>\n<span class="out">dict_keys(['x', 'y'])</span>` },
+    { name:"values()", desc:"Returns a view of all values in the dictionary.",
+      code:`d = {<span class="st">"x"</span>:<span class="op">1</span>, <span class="st">"y"</span>:<span class="op">2</span>}\n<span class="fn">print</span>(d.<span class="fn">values</span>())\n\n<span class="cm"># Output:</span>\n<span class="out">dict_values([1, 2])</span>` },
+    { name:"items()", desc:"Returns all key-value pairs as a view of tuples.",
+      code:`d = {<span class="st">"a"</span>:<span class="op">1</span>, <span class="st">"b"</span>:<span class="op">2</span>}\n<span class="fn">print</span>(d.<span class="fn">items</span>())\n\n<span class="cm"># Output:</span>\n<span class="out">dict_items([('a',1),('b',2)])</span>` },
+    { name:"update()", desc:"Merges another dictionary into this one.",
+      code:`d = {<span class="st">"a"</span>:<span class="op">1</span>}\nd.<span class="fn">update</span>({<span class="st">"b"</span>:<span class="op">2</span>})\n<span class="fn">print</span>(d)\n\n<span class="cm"># Output:</span>\n<span class="out">{'a': 1, 'b': 2}</span>` },
+    { name:"pop()", desc:"Removes and returns the value for a given key.",
+      code:`d = {<span class="st">"a"</span>:<span class="op">1</span>, <span class="st">"b"</span>:<span class="op">2</span>}\n<span class="fn">print</span>(d.<span class="fn">pop</span>(<span class="st">"a"</span>))\n\n<span class="cm"># Output:</span>\n<span class="out">1</span>` },
+    { name:"popitem()", desc:"Removes and returns the last inserted key-value pair.",
+      code:`d = {<span class="st">"a"</span>:<span class="op">1</span>, <span class="st">"b"</span>:<span class="op">2</span>}\n<span class="fn">print</span>(d.<span class="fn">popitem</span>())\n\n<span class="cm"># Output:</span>\n<span class="out">('b', 2)</span>` },
+    { name:"clear()", desc:"Removes all entries from the dictionary.",
+      code:`d = {<span class="st">"a"</span>:<span class="op">1</span>}\nd.<span class="fn">clear</span>()\n<span class="fn">print</span>(d)\n\n<span class="cm"># Output:</span>\n<span class="out">{}</span>` },
+    { name:"copy()", desc:"Returns a shallow copy of the dictionary.",
+      code:`d = {<span class="st">"a"</span>:<span class="op">1</span>}\ne = d.<span class="fn">copy</span>()\n<span class="fn">print</span>(e)\n\n<span class="cm"># Output:</span>\n<span class="out">{'a': 1}</span>` },
+    { name:"setdefault()", desc:"Returns value for key; sets it if key is missing.",
+      code:`d = {<span class="st">"a"</span>:<span class="op">1</span>}\nd.<span class="fn">setdefault</span>(<span class="st">"b"</span>, <span class="op">2</span>)\n<span class="fn">print</span>(d)\n\n<span class="cm"># Output:</span>\n<span class="out">{'a': 1, 'b': 2}</span>` },
+    { name:"fromkeys()", desc:"Creates a dictionary from keys with a default value.",
+      code:`keys = [<span class="st">"x"</span>, <span class="st">"y"</span>]\nd = <span class="fn">dict</span>.<span class="fn">fromkeys</span>(keys, <span class="op">0</span>)\n<span class="fn">print</span>(d)\n\n<span class="cm"># Output:</span>\n<span class="out">{'x': 0, 'y': 0}</span>` },
+    { name:"len()", desc:"Returns the number of key-value pairs.",
+      code:`d = {<span class="st">"a"</span>:<span class="op">1</span>, <span class="st">"b"</span>:<span class="op">2</span>}\n<span class="fn">print</span>(<span class="fn">len</span>(d))\n\n<span class="cm"># Output:</span>\n<span class="out">2</span>` },
+    { name:"dict()", desc:"Creates a new dictionary from keyword arguments.",
+      code:`d = <span class="fn">dict</span>(name=<span class="st">"Ali"</span>, age=<span class="op">20</span>)\n<span class="fn">print</span>(d)\n\n<span class="cm"># Output:</span>\n<span class="out">{'name': 'Ali', 'age': 20}</span>` },
+    { name:"del keyword", desc:"Deletes a specific key-value pair.",
+      code:`d = {<span class="st">"a"</span>:<span class="op">1</span>, <span class="st">"b"</span>:<span class="op">2</span>}\n<span class="kw">del</span> d[<span class="st">"a"</span>]\n<span class="fn">print</span>(d)\n\n<span class="cm"># Output:</span>\n<span class="out">{'b': 2}</span>` },
+    { name:"in operator", desc:"Checks if a key exists in the dictionary.",
+      code:`d = {<span class="st">"a"</span>:<span class="op">1</span>}\n<span class="fn">print</span>(<span class="st">"a"</span> <span class="kw">in</span> d)\n\n<span class="cm"># Output:</span>\n<span class="out">True</span>` },
+    { name:"not in operator", desc:"Checks if a key does not exist in the dictionary.",
+      code:`d = {<span class="st">"a"</span>:<span class="op">1</span>}\n<span class="fn">print</span>(<span class="st">"z"</span> <span class="kw">not in</span> d)\n\n<span class="cm"># Output:</span>\n<span class="out">True</span>` },
+    { name:"Dict comprehension", desc:"Creates a dictionary using a one-line expression.",
+      code:`sq = {x: x**<span class="op">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="op">4</span>)}\n<span class="fn">print</span>(sq)\n\n<span class="cm"># Output:</span>\n<span class="out">{0: 0, 1: 1, 2: 4, 3: 9}</span>` },
+    { name:"Nested dictionary", desc:"A dictionary that contains other dictionaries.",
+      code:`d = {<span class="st">"a"</span>: {<span class="st">"x"</span>:<span class="op">1</span>}}\n<span class="fn">print</span>(d[<span class="st">"a"</span>][<span class="st">"x"</span>])\n\n<span class="cm"># Output:</span>\n<span class="out">1</span>` },
+    { name:"sorted()", desc:"Returns a sorted list of the dictionary's keys.",
+      code:`d = {<span class="st">"b"</span>:<span class="op">2</span>, <span class="st">"a"</span>:<span class="op">1</span>}\n<span class="fn">print</span>(<span class="fn">sorted</span>(d))\n\n<span class="cm"># Output:</span>\n<span class="out">['a', 'b']</span>` },
+    { name:"enumerate()", desc:"Provides index and key pairs when iterating.",
+      code:`<span class="kw">for</span> i, k <span class="kw">in</span> <span class="fn">enumerate</span>({<span class="st">"a"</span>:<span class="op">1</span>}):\n    <span class="fn">print</span>(i, k)\n\n<span class="cm"># Output:</span>\n<span class="out">0 a</span>` },
+  ]
+};
+
+// ═══════════════════════════════════════════════════════
+// RENDER METHOD CARDS
+// ═══════════════════════════════════════════════════════
+Object.entries(SECTIONS).forEach(([gridId, methods]) => {
+  const grid = document.getElementById(gridId);
+  methods.forEach((m, i) => {
+    const card = document.createElement('div');
+    card.className = 'mcard';
+    card.innerHTML = `
+      <div class="mcard-top">
+        <div class="mname">${m.name}</div>
+        <div class="mdesc">${m.desc}</div>
+      </div>
+      <button class="code-toggle" onclick="toggleCode(this)">
+        <span class="arr">▶</span> Show Example
+      </button>
+      <div class="code-panel">
+        <pre class="snippet">${m.code}</pre>
+      </div>`;
+    grid.appendChild(card);
+  });
+});
+
+function toggleCode(btn) {
+  const panel = btn.nextElementSibling;
+  const isOpen = panel.classList.toggle('open');
+  btn.classList.toggle('open', isOpen);
+  btn.querySelector('.arr').textContent = isOpen ? '▼' : '▶';
+  btn.textContent = '';
+  const span = document.createElement('span');
+  span.className = 'arr';
+  span.textContent = isOpen ? '▼' : '▶';
+  btn.appendChild(span);
+  btn.appendChild(document.createTextNode(isOpen ? ' Hide Example' : ' Show Example'));
+}
+
+// ═══════════════════════════════════════════════════════
+// QUIZ
+// ═══════════════════════════════════════════════════════
+const QBANK = [
+  {q:"Which string method converts all letters to uppercase?",opts:["lower()","upper()","title()","swapcase()"],ans:1,topic:"String"},
+  {q:"What does strip() do to a string?",opts:["Splits it into a list","Converts to uppercase","Removes whitespace from both ends","Reverses the string"],ans:2,topic:"String"},
+  {q:"Which method splits a string into a list using a delimiter?",opts:["join()","find()","split()","replace()"],ans:2,topic:"String"},
+  {q:"What does startswith() return?",opts:["The starting character","True if string begins with given prefix","The index of the prefix","Length of prefix"],ans:1,topic:"String"},
+  {q:"Which method joins a list of strings using a separator?",opts:["split()","connect()","join()","merge()"],ans:2,topic:"String"},
+  {q:"What does isdigit() return for the string '456'?",opts:["456","False","True","None"],ans:2,topic:"String"},
+  {q:"Which method inserts values into a string template?",opts:["insert()","fill()","format()","template()"],ans:2,topic:"String"},
+  {q:"What does zfill(5) do to the string '42'?",opts:["Returns '42000'","Returns '00042'","Returns '  42 '","Raises an error"],ans:1,topic:"String"},
+
+  {q:"Which list method adds a single element to the end?",opts:["insert()","extend()","push()","append()"],ans:3,topic:"List"},
+  {q:"What is the difference between append() and extend()?",opts:["append() adds multiple items","extend() adds one item","append() adds one item, extend() adds all from iterable","They are identical"],ans:2,topic:"List"},
+  {q:"Which method removes the first occurrence of a value from a list?",opts:["pop()","delete()","remove()","discard()"],ans:2,topic:"List"},
+  {q:"What does pop(1) return on the list [10, 20, 30]?",opts:["10","30","20","None"],ans:2,topic:"List"},
+  {q:"Which method sorts a list in place?",opts:["sorted()","order()","arrange()","sort()"],ans:3,topic:"List"},
+  {q:"What does list comprehension create?",opts:["A tuple","A dictionary","A set","A new list using a one-line expression"],ans:3,topic:"List"},
+  {q:"Which function returns index-value pairs when looping?",opts:["zip()","range()","enumerate()","index()"],ans:2,topic:"List"},
+  {q:"What does zip() do with two lists?",opts:["Merges them into one list","Combines elements into pairs","Sorts both lists","Finds common elements"],ans:1,topic:"List"},
+
+  {q:"Which method returns how many times a value appears in a tuple?",opts:["index()","find()","count()","len()"],ans:2,topic:"Tuple"},
+  {q:"What does tuple unpacking do?",opts:["Creates a new tuple","Assigns tuple elements to separate variables","Converts tuple to list","Removes duplicate values"],ans:1,topic:"Tuple"},
+  {q:"What does the * operator do with tuples?",opts:["Multiplies all numbers","Repeats the tuple a given number of times","Creates nested tuples","Finds maximum value"],ans:1,topic:"Tuple"},
+  {q:"What does sorted() return when called on a tuple?",opts:["A sorted tuple","A sorted list","An error","A set"],ans:1,topic:"Tuple"},
+  {q:"What does any() return for the tuple (0, 0, 1)?",opts:["0","1","False","True"],ans:3,topic:"Tuple"},
+  {q:"What is a nested tuple?",opts:["A sorted tuple","A tuple inside another tuple","An immutable list","A frozen set"],ans:1,topic:"Tuple"},
+
+  {q:"What is the difference between remove() and discard() in sets?",opts:["remove() is faster","discard() raises KeyError if element missing","remove() raises KeyError if element missing","They are the same"],ans:2,topic:"Set"},
+  {q:"Which method returns elements common to both sets?",opts:["union()","difference()","intersection()","issubset()"],ans:2,topic:"Set"},
+  {q:"What does frozenset() create?",opts:["An empty set","An immutable set","A sorted set","A list"],ans:1,topic:"Set"},
+  {q:"What does symmetric_difference() return?",opts:["Elements in both sets","Elements in neither set","Elements in either set but not both","All elements combined"],ans:2,topic:"Set"},
+  {q:"Which method checks if all elements of this set exist in another?",opts:["issuperset()","isdisjoint()","issubset()","contains()"],ans:2,topic:"Set"},
+  {q:"What does isdisjoint() return for {1,2} and {3,4}?",opts:["False","None","A new set","True"],ans:3,topic:"Set"},
+
+  {q:"Which dictionary method returns the value for a key or None if missing?",opts:["find()","fetch()","get()","retrieve()"],ans:2,topic:"Dict"},
+  {q:"What does items() return from a dictionary?",opts:["Only the keys","Only the values","All key-value pairs as tuples","Total count of entries"],ans:2,topic:"Dict"},
+  {q:"Which method sets a key with a default value if key does not already exist?",opts:["update()","setdefault()","get()","fromkeys()"],ans:1,topic:"Dict"},
+  {q:"What does popitem() remove from a dictionary?",opts:["A specific key","The first item","The last inserted key-value pair","All items"],ans:2,topic:"Dict"},
+  {q:"What does dictionary comprehension allow?",opts:["Sorting dictionary keys","Creating a dictionary in one line","Merging two dicts","Freezing values"],ans:1,topic:"Dict"},
+  {q:"What does the del keyword do in a dictionary?",opts:["Clears all entries","Deletes a specific key-value pair","Renames a key","Returns deleted value"],ans:1,topic:"Dict"},
+];
+
+const TOTAL = 8;
+let current = 0, questions = [], userAns = [], submitted = [];
+
+function shuffle(a){ return [...a].sort(()=>Math.random()-.5) }
+
+function initQuiz(){
+  questions = shuffle(QBANK).slice(0,TOTAL);
+  userAns = new Array(TOTAL).fill(null);
+  submitted = new Array(TOTAL).fill(false);
+  current = 0;
+  document.getElementById('resultPanel').style.display='none';
+  document.getElementById('slider').style.display='flex';
+  document.querySelector('.quiz-nav').style.display='flex';
+  document.querySelector('.dots').style.display='flex';
+  document.querySelector('.quiz-prog').style.display='flex';
+  renderSlides();
+  goTo(0);
+}
+
+function renderSlides(){
+  const slider = document.getElementById('slider');
+  slider.innerHTML='';
+  const dotsEl = document.getElementById('dots');
+  dotsEl.innerHTML='';
+  questions.forEach((q,qi)=>{
+    const slide = document.createElement('div');
+    slide.className='quiz-slide';
+    slide.id='slide-'+qi;
+    const letters=['A','B','C','D'];
+    slide.innerHTML=`
+      <div class="q-num">Question ${qi+1} of ${TOTAL} &nbsp;·&nbsp; ${q.topic}</div>
+      <div class="q-txt">${q.q}</div>
+      <div class="opts" id="opts-${qi}">
+        ${q.opts.map((o,oi)=>`
+          <button class="opt" onclick="selectOpt(${qi},${oi},this)" id="opt-${qi}-${oi}">
+            <span class="opt-letter">${letters[oi]}</span>${o}
+          </button>`).join('')}
+      </div>
+      <div class="feedback" id="fb-${qi}"></div>`;
+    slider.appendChild(slide);
+    const dot=document.createElement('div');
+    dot.className='dot';
+    dot.id='dot-'+qi;
+    dot.onclick=()=>goTo(qi);
+    dotsEl.appendChild(dot);
+  });
+}
+
+function goTo(idx){
+  const slides=document.querySelectorAll('.quiz-slide');
+  slides.forEach((s,i)=>{s.classList.toggle('active',i===idx)});
+  document.getElementById('slider').style.transform=`translateX(-${idx*100}%)`;
+  current=idx;
+  updateDots();
+  updateNav();
+  updateProgress();
+}
+
+function goSlide(dir){
+  const next=current+dir;
+  if(next>=0&&next<TOTAL) goTo(next);
+}
+
+function updateDots(){
+  questions.forEach((_,qi)=>{
+    const dot=document.getElementById('dot-'+qi);
+    dot.className='dot'+(qi===current?' active':submitted[qi]?(userAns[qi]===questions[qi].ans?' done':' wrong-dot'):'');
+  });
+}
+
+function updateNav(){
+  document.getElementById('btnPrev').disabled=current===0;
+  document.getElementById('btnNext').disabled=current===TOTAL-1;
+  const btnSub=document.getElementById('btnSub');
+  btnSub.disabled=submitted[current]||userAns[current]===null;
+  btnSub.textContent=submitted[current]?'Submitted':'Submit';
+}
+
+function updateProgress(){
+  const done=submitted.filter(Boolean).length;
+  document.getElementById('pFill').style.width=(done/TOTAL*100)+'%';
+  document.getElementById('pTxt').textContent=done+' / '+TOTAL;
+  const score=questions.reduce((s,q,i)=>submitted[i]&&userAns[i]===q.ans?s+1:s,0);
+  document.getElementById('scoreDisp').textContent=score+' / '+done;
+  if(done===TOTAL) setTimeout(showResult,600);
+}
+
+function selectOpt(qi,oi,btn){
+  if(submitted[qi]) return;
+  userAns[qi]=oi;
+  document.querySelectorAll(`#opts-${qi} .opt`).forEach(b=>{
+    b.style.borderColor='';b.style.background='';b.style.color='';
+    b.querySelector('.opt-letter').style.background='';
+    b.querySelector('.opt-letter').style.color='';
+  });
+  btn.style.borderColor='var(--blue2)';
+  btn.style.background='#eaf4fd';
+  btn.style.color='var(--blue)';
+  btn.querySelector('.opt-letter').style.background='var(--blue2)';
+  btn.querySelector('.opt-letter').style.color='#fff';
+  updateNav();
+}
+
+function submitCurrent(){
+  const qi=current;
+  if(submitted[qi]||userAns[qi]===null) return;
+  submitted[qi]=true;
+  const q=questions[qi];
+  const opts=document.querySelectorAll(`#opts-${qi} .opt`);
+  opts.forEach(b=>{ b.disabled=true; b.style=''; b.querySelector('.opt-letter').style=''; });
+  opts.forEach((b,oi)=>{
+    if(oi===q.ans) b.classList.add('correct');
+    if(oi===userAns[qi]&&oi!==q.ans) b.classList.add('wrong');
+  });
+  const fb=document.getElementById('fb-'+qi);
+  if(userAns[qi]===q.ans){
+    fb.innerHTML='<span class="fb-ok">Correct!</span>';
+  } else {
+    fb.innerHTML=`<span class="fb-no">Not quite. Correct answer: <strong>${q.opts[q.ans]}</strong></span>`;
+  }
+  updateDots();
+  updateProgress();
+  document.getElementById('btnSub').disabled=true;
+  document.getElementById('btnSub').textContent='Submitted';
+}
+
+function showResult(){
+  const score=questions.reduce((s,q,i)=>submitted[i]&&userAns[i]===q.ans?s+1:s,0);
+  document.getElementById('slider').style.display='none';
+  document.querySelector('.quiz-nav').style.display='none';
+  document.querySelector('.dots').style.display='none';
+  document.querySelector('.quiz-prog').style.display='none';
+  const panel=document.getElementById('resultPanel');
+  panel.style.display='block';
+  const pct=score/TOTAL;
+  document.getElementById('resultScore').textContent=score+'/'+TOTAL;
+  document.getElementById('resultStars').textContent=pct>=0.875?'★★★★★':pct>=0.625?'★★★★☆':pct>=0.375?'★★★☆☆':'★★☆☆☆';
+  const msgs=['Keep studying — you will get there!','Good effort — review the methods again.','Nice work — almost there!','Excellent — great understanding!','Perfect score — outstanding!'];
+  document.getElementById('resultMsg').textContent=msgs[Math.min(4,Math.round(pct*4))];
+}
+
+initQuiz();
+</script>
+</body>
+</html>
